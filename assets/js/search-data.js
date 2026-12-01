@@ -30,7 +30,29 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/open-source/";
           },
-        },{id: "post-paper-review-memt-1-0-towards-memory-native-evolution",
+        },{id: "post-paper-review-llm-empowered-knowledge-graph-construction-a-survey",
+        
+          title: "[Paper Review] LLM-empowered knowledge graph construction: A survey",
+        
+        description: "A survey of how LLMs design schemas, extract facts, and reconcile knowledge graphs, with a closer look at where each approach needs evidence and validation.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/en/papers/0052-llm-empowered-knowledge-graph-construction-a-survey/";
+          
+        },
+      },{id: "post-논문-리뷰-llm-empowered-knowledge-graph-construction-a-survey",
+        
+          title: "[논문 리뷰] LLM-empowered knowledge graph construction: A survey",
+        
+        description: "온톨로지 설계, 지식 추출, 지식 융합을 나눠 LLM이 어느 단계에서 스키마를 만들고 따르며 통합하는지 살펴본다.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/papers/0052-llm-empowered-knowledge-graph-construction-a-survey/";
+          
+        },
+      },{id: "post-paper-review-memt-1-0-towards-memory-native-evolution",
         
           title: "[Paper Review] MemT-1.0: Towards Memory-Native Evolution",
         
