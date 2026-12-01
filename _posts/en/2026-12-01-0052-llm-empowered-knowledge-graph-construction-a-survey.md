@@ -21,7 +21,7 @@ ko_url: /papers/0052-llm-empowered-knowledge-graph-construction-a-survey/
 | Field | Value |
 |-------|-------|
 | Authors | Haonan Bian (Xidian University) |
-| Venue | ICAIS 2025 (non-archival) |
+| Venue | ICAIS 2025 |
 | arXiv | [2510.20345v1](https://arxiv.org/abs/2510.20345v1) |
 | <span style="white-space: nowrap">Review date</span> | 2026-12-01 |
 
@@ -36,9 +36,17 @@ ko_url: /papers/0052-llm-empowered-knowledge-graph-construction-a-survey/
 
 Suppose a research profile says that Mina Park is affiliated with Northbridge University. A program from the same year lists her under “Northbridge Univ.” A third document mentions Northbridge University Press. A graph builder has to decide what the affiliation means, which words in each document support it, and whether the organizations named in those documents refer to the same thing. A well-formed triple answers only part of that problem.
 
-This fictional example runs throughout the review. We will represent the first record with a `Researcher` node for Mina Park, a `University` node for Northbridge University, and an `affiliatedWith` edge. A source record and a time qualifier make the claim auditable later. The two university names are plausible aliases, while Northbridge University Press is a distinct publisher. An affiliation can describe several kinds of connection, so the source sentence supports the broader relation and leaves employment undetermined.
+This fictional example runs throughout the review. We will represent the first record with a `Researcher` node for Mina Park, an `Organization` node for Northbridge University, and an `affiliatedWith` edge. A source record and a time qualifier make the claim auditable later. The two university names are plausible aliases, while Northbridge University Press is a distinct publisher. An affiliation can describe several kinds of connection, so the source sentence supports the broader relation and leaves employment undetermined.
 
 Bian’s survey uses the longstanding division between ontology engineering, knowledge extraction, and knowledge fusion to explain where LLMs can help. The different jobs often use the same model. An LLM can propose a vocabulary, read documents against it, and compare candidate matches. Its fluency can make all three outputs look equally credible even when only one has been checked. Following the boundaries between the jobs helps locate the evidence each output needs. [Bian, arXiv v1](https://arxiv.org/abs/2510.20345v1)
+
+{% include figure.liquid loading="eager"
+   path="assets/img/papers/0052-llm-empowered-knowledge-graph-construction-a-survey/construction-flow-en.png"
+   class="img-fluid d-block mx-auto"
+   max-width="620px"
+   alt="A defined affiliation relation guides extraction of Mina Park’s affiliation. Fusion merges the university alias and keeps the press separate."
+   caption="Figure 1. Ontology design, knowledge extraction, and entity fusion in the fictional affiliation example"
+   zoomable=true %}
 
 ## Key Contributions
 
@@ -51,7 +59,7 @@ Bian’s survey uses the longstanding division between ontology engineering, kno
 
 ### Ontology constraints and instance assertions
 
-A knowledge graph represents entities and their relationships. An ontology describes the types and properties that give those relationships a common meaning. A terminology layer, often called the TBox, might define `Researcher`, `University`, and `affiliatedWith`. An assertion layer, often called the ABox, then records that Mina Park is a researcher and supplies her particular affiliation. A formal ontology can express axioms about these concepts, while a simpler application schema may supply a type vocabulary and an output contract.
+A knowledge graph represents entities and their relationships. An ontology describes the types and properties that give those relationships a common meaning. A terminology layer, often called the TBox, might define `Researcher`, `Organization`, and `affiliatedWith`. An assertion layer, often called the ABox, then records that Mina Park is a researcher and supplies her particular affiliation. A formal ontology can express axioms about these concepts, while a simpler application schema may supply a type vocabulary and an output contract.
 
 Before LLMs, expert-driven ontology engineering drew on formal tools such as Protégé and methodologies such as METHONTOLOGY. Ontology learning sought to derive part of the conceptual model from a corpus. Extraction evolved from pattern matching toward supervised sequence models and contextual encoders. Fusion likewise moved from labels and graph neighborhoods toward learned representations. LLMs add a natural language interface to each task, allowing a pipeline to consult a description of an affiliation or explain why two names appear to match. An ontology must still express the application’s intended distinctions, and the graph still needs evidence for its assertions. [Bian, §2](https://arxiv.org/pdf/2510.20345v1)
 
@@ -70,6 +78,13 @@ The bottom-up discussion starts from documents and the instance-level structure 
 The survey places both GraphRAG and OntoRAG in this family. Edge et al.’s GraphRAG extracts a graph from source text, detects communities, and prepares prose summaries for query-focused generation. OntoRAG builds a graph from documents about electrical protection relays and uses clustering and community detection to derive an ontology of that domain. The resulting concepts and relationships are used to organize retrieval. The two examples show how similar graph operations can produce prose summaries or an explicit domain structure. [GraphRAG](https://arxiv.org/abs/2404.16130), [OntoRAG](https://arxiv.org/abs/2506.00664)
 
 ### 3. Fixed, selected, and adaptive extraction schemas
+
+{% include figure.liquid loading="lazy"
+   path="assets/img/papers/0052-llm-empowered-knowledge-graph-construction-a-survey/schema-routes-en.png"
+   class="img-fluid"
+   alt="Fixed, selected, and runtime schemas guide extraction. Open extraction starts without a relation inventory and can add canonicalization or schema induction later."
+   caption="Figure 2. Schema timing in fixed, selected, adaptive, and open extraction"
+   zoomable=true %}
 
 In a fixed-schema pipeline, extraction sees a predefined inventory of types and predicates. The inventory can be hand-built or generated at an earlier stage. Kommineni et al., for example, generate a TBox and then use it to guide instance population. A selected-schema pipeline chooses a relevant slice of a larger inventory for each input. ODKE+ uses ontology snippets to help guide extraction for particular entities. Selecting a useful set of predicates keeps the prompt focused, while omissions in that selection can hide valid facts from the model. [Kommineni et al.](https://ceur-ws.org/Vol-3874/paper2.pdf), [ODKE+](https://arxiv.org/abs/2509.04696)
 
@@ -111,7 +126,14 @@ KGGen v1 introduces MINE (Measure of Information in Nodes and Edges), an evaluat
 
 One survey finding is that the three stages increasingly share information. An extraction pass can reveal missing schema types, a predicate definition can improve canonicalization, and instance evidence can resolve ambiguous names. Systems such as EDC show how open extraction and schema alignment can coexist in one workflow. Sharing work between stages also creates a feedback path for errors. If an early extractor assigns Northbridge University Press the wrong type, that assignment can later encourage an apparently consistent merge with the university.
 
-In KGGen’s v1 MINE evaluation, Figure 3 reports 66.07% for KGGen, 47.80% for GraphRAG, and 29.84% for OpenIE. Those figures measure the proportion of reference facts recoverable from the retrieved material under that paper’s setup and judge. The reported comparison covers synthetic articles and one retrieval workflow. Precision of all graph edges and performance on other question-answering tasks require separate evidence. [KGGen v1, Figure 3](https://arxiv.org/html/2502.09956v1)
+In KGGen’s v1 MINE evaluation, Figure 3 reports 66.07% for KGGen, 47.80% for GraphRAG, and 29.84% for OpenIE. Those figures measure the proportion of reference facts recoverable from the retrieved material under that paper’s setup and judge. The reported comparison covers synthetic articles and one retrieval workflow. Precision of all graph edges and performance on other question-answering tasks require separate evidence. [KGGen v1, Figure 3](https://arxiv.org/html/2502.09956v1#S5.F3)
+
+{% include figure.liquid loading="lazy"
+   path="assets/img/papers/0052-llm-empowered-knowledge-graph-construction-a-survey/mine-scores-en.png"
+   class="img-fluid"
+   alt="Mean MINE fact recovery, KGGen 66.07%, GraphRAG 47.80%, and OpenIE 29.84%. The horizontal scale runs from 0% to 100%."
+   caption="Figure 3. Mean fact recovery (%) across 100 articles in KGGen v1’s MINE evaluation"
+   zoomable=true %}
 
 ### Graph-based reasoning and dynamic agent memory
 
@@ -129,20 +151,7 @@ The fourth direction uses the graph as structured state during querying, plannin
 
 ### Schema control and deferred normalization
 
-The examples in this review support a practical comparison. The question is where a pipeline commits to the vocabulary, and which later stage absorbs the cost of earlier uncertainty.
-
-<div class="table-responsive" markdown="1">
-
-| Extraction approach | Vocabulary available at extraction | Main follow-up check |
-|---------------------|-----------------------------------|----------------------|
-| Fixed schema | A stable set of types and relations | Coverage of expected claims under that schema |
-| Selected schema | A relevant subset of an existing schema | Coverage of the subset for each document |
-| Adaptive extraction | A runtime schema supplied to the extractor | Meaning and compatibility of newly supplied labels |
-| Open extraction | An output format with an open relation inventory | Relation definitions, canonicalization, and source support |
-
-</div>
-
-*Schema availability and follow-up checks across four extraction settings*
+The four routes in Figure 2 differ in when they commit to a vocabulary. That choice determines where to check for missed facts and inconsistent labels.
 
 A stable vocabulary makes recurring queries and audits easier. An open pass is valuable when a corpus contains relationships the team has yet to name. Combining them can preserve both uses. A pipeline can hold new relations as candidates, keep the source spans, and promote a proposed relation once its definition and query behavior have been reviewed. Changes to fact validity or entity identity deserve the same care, since merging records can make a correction expensive later.
 
@@ -166,7 +175,9 @@ An integrated pipeline can make it difficult to identify the step responsible fo
 ## References
 
 - Haonan Bian, *LLM-empowered knowledge graph construction: A survey*. [arXiv v1](https://arxiv.org/abs/2510.20345v1), [source PDF and taxonomy figure](https://arxiv.org/pdf/2510.20345v1), [arXiv DOI](https://doi.org/10.48550/arXiv.2510.20345)
-- ICAIS 2025 conference record and publication policy. [Accepted paper record](https://airaxiv.com/papers/view/2510.0014/), [non-archival call for papers](https://icais.ai/2025/call4papers/)
+- Figure 1 illustrates the fictional affiliation example. Figure 2 compares extraction approaches from Bian’s Section 4 and the cited papers.
+- Data for Figure 3. [KGGen v1, Figure 3](https://arxiv.org/html/2502.09956v1#S5.F3).
+- [ICAIS 2025 acceptance record](https://airaxiv.com/papers/view/2510.0014/).
 
 ## Further Reading
 
