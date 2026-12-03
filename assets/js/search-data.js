@@ -30,7 +30,29 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/open-source/";
           },
-        },{id: "post-paper-review-llm-empowered-knowledge-graph-construction-a-survey",
+        },{id: "post-paper-review-spider-2-0-evaluating-language-models-on-real-world-enterprise-text-to-sql-workflows",
+        
+          title: "[Paper Review] Spider 2.0: Evaluating Language Models on Real-World Enterprise Text-to-SQL Workflows",
+        
+        description: "Spider 2.0 measures how language models explore schemas, use SQL execution feedback, and deliver the requested data artifact.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/en/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/";
+          
+        },
+      },{id: "post-논문-리뷰-spider-2-0-evaluating-language-models-on-real-world-enterprise-text-to-sql-workflows",
+        
+          title: "[논문 리뷰] Spider 2.0: Evaluating Language Models on Real-World Enterprise Text-to-SQL Workflows",
+        
+        description: "Spider 2.0의 기업 데이터베이스 과제에서 스키마 탐색, SQL 실행 피드백, 결과물 채점이 성능을 어떻게 가르는지 살펴본다.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/";
+          
+        },
+      },{id: "post-paper-review-llm-empowered-knowledge-graph-construction-a-survey",
         
           title: "[Paper Review] LLM-empowered knowledge graph construction: A survey",
         
