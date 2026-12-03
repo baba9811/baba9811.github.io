@@ -6,7 +6,7 @@ description: "Spider 2.0 measures how language models explore schemas, use SQL e
 tags: [text-to-sql, sql, llm, agents, evaluation, benchmark]
 categories: paper-review
 giscus_comments: false
-thumbnail: assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/review-workflow-en.png
+thumbnail: assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/fig1-enterprise-workflow.png
 bibliography: papers.bib
 toc:
   beginning: true
@@ -39,6 +39,13 @@ ko_url: /papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpr
 
 A request for a daily sales activity report can fit in one sentence. Completing it may require reading a project’s definitions for leads and opportunities, locating the tables that track events, deciding which date to group each record by, and combining the results with a date spine. In the Salesforce example in Spider 2.0, those decisions are distributed across a repository and a database. The agent has to recover them before the report can be built. [Lei et al., Figure 1](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=2), [Appendix B.2](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=17)
 
+{% include figure.liquid loading="eager"
+   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/fig1-enterprise-workflow.png"
+   class="img-fluid"
+   alt="A sales report request, enterprise database schema, dialect documentation, and project files feed a model that runs SQL or Python and receives execution feedback."
+   caption="Figure 1. Database schemas, documentation, project code, and SQL and Python execution feedback for a sales activity report"
+   zoomable=true %}
+
 The unit of evaluation is the completed task. A model can have the right API call or a query that the database accepts and still miss the requested deliverable. For a retention question, ranking cohorts by the number of people who returned can select a different cohort from ranking them by the share who returned. For a dbt project, a standalone result can look plausible while the dependent models still produce the wrong tables. These examples explain why the paper keeps both a workflow track and SQL-generation tracks. [Lei et al., §2.1](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=3), [Figure 5](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=9)
 
 ## Key Contributions
@@ -66,11 +73,11 @@ In the full benchmark, the starting point is a question, a database interface, a
 
 Lite and snow supply a question, a database schema, and auxiliary documentation where applicable. The formal task asks for SQL. The evaluator runs the prediction and checks its result. Lite spans BigQuery, Snowflake, and SQLite. Snow uses Snowflake throughout. The paper also runs Spider-Agent in these settings, using an interactive solver while reporting EX on the lite and snow tasks. Distinguishing the solver’s access to tools from the scorer’s output contract makes the comparisons easier to read. [Lei et al., §2.1](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=3), [Table 4](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=7)
 
-{% include figure.liquid loading="eager"
-   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/review-workflow-en.png"
+{% include figure.liquid loading="lazy"
+   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/fig2-task-settings.png"
    class="img-fluid"
-   alt="The top workflow loops from tool calls through execution feedback to a final text, table, or database artifact. The bottom workflow produces a SQL query from a question, schema, and documents."
-   caption="Figure 1. Spider 2.0 agent with project and database access and execution feedback, alongside the lite and snow parser with a SQL query as output"
+   alt="The parser at the top produces SQL from a question and schema. The agent below accesses a codebase, database, and documents, receives intermediate execution results, and delivers a final artifact."
+   caption="Figure 2. SQL output in Spider 2.0-lite and snow, with execution feedback and final artifacts in the full Spider 2.0 setting"
    zoomable=true %}
 
 ### 2. Schema exploration and query repair
@@ -100,6 +107,13 @@ $$
 
 The table grader can use `condition_cols` to select the columns of interest and `ignore_order` to determine whether row order matters. In the stock-report example, the test checks ticker and year-to-date change because those fields carry the requested information. The prediction can provide additional columns.
 
+{% include figure.liquid loading="lazy"
+   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/fig6-focused-evaluation.png"
+   class="img-fluid"
+   alt="The grader compares the ticker and year-to-date change values in the predicted and reference tables. Correct values in the two columns earn a score of one even when the prediction contains extra columns."
+   caption="Figure 6. Focused comparison of ticker and year-to-date change columns with row order ignored"
+   zoomable=true %}
+
 This scoring design accepts syntactically different queries that deliver the same required values and saves some valid answers from overly rigid formatting checks. It also defines the scope of what is verified. A result can pass with incidental output columns, and matching one database snapshot leaves open whether the underlying query generalizes to other dates or distributions. [Lei et al., Appendix A](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=15)
 
 ## Evaluation Data and Pipeline
@@ -109,13 +123,13 @@ This scoring design accepts syntactically different queries that deliver the sam
 Eight SQL-proficient authors annotated the benchmark. They selected databases with more than 200 columns or nested schemas, collected complex queries from tutorials and forums, and collected transformation projects from Fivetran and dbt resources. Candidate queries had to exceed 50 whitespace-delimited tokens. The pipeline then rewrote SQL, assembled context, wrote questions, built execution judges, and validated the annotations. For rewrites, the conference paper reports 84.2% surface changes and 42% semantic changes. These categories can overlap.
 
 {% include figure.liquid loading="lazy"
-   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/review-annotation-en.png"
+   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/tab1-sql-rewrites.png"
    class="img-fluid"
-   alt="Six stages from top to bottom: source collection, SQL rewriting, context assembly, instruction writing, execution grading, and quality control."
-   caption="Figure 2. Six annotation stages from source collection and SQL rewriting through context setup, instruction writing, execution grading, and quality control"
+   alt="The three surface categories are answer format, condition parameters, and advanced calculation. The three semantic categories are advanced requirements, merging related SQL queries, and modifying codebase files."
+   caption="Table 1. Surface and semantic rewrite categories with SQL and project examples"
    zoomable=true %}
 
-Surface rewrites modify conditions or the shape of the output. One example replaces an answer giving a single channel with a channel ranking. Semantic rewrites can introduce a new calculation or combine separate sources. In the bike-trip example, estimating rides on rainy days requires identifying a relevant weather station and combining its observations with the trip data. These changes reduce the usefulness of directly retrieving a tutorial solution. The authors also ensure that rewritten SQL runs, finishes in an acceptable time, and produces a nonempty result.
+Surface rewrites modify conditions or the shape of the output. One example replaces an answer giving a single channel with a channel ranking. Table 1 also lists advanced calculations under surface rewrites. The semantic examples change the requirements, combine related queries, or modify project files. In the bike-trip example, estimating rides on rainy days requires identifying a relevant weather station and combining its observations with the trip data. These changes reduce the usefulness of directly retrieving a tutorial solution. The authors also ensure that rewritten SQL runs, finishes in an acceptable time, and produces a nonempty result.
 
 The writers balance natural wording against output clarity. A workflow task can leave details to the repository, including YAML model descriptions or a predefined result file. The SQL-only version can expose more of those requirements in the question, since a parser does not get the project. At least three annotators reviewed the instruction, reference SQL, and evaluator for each task. The first validation round found errors in 45% of examples, and the second found errors in 5% after revisions. The authors also tested the automated scorers with incorrect outputs and valid outputs in alternative formats. [Lei et al., §2.2](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=4)
 
@@ -130,10 +144,10 @@ Table 2 reports 632 tasks across 213 databases for full Spider 2.0. Its mean is 
 On the 632-task benchmark, Table 6 reports 21.36% SR for Spider-Agent with o1-preview, 14.87% with Claude-3.5-Sonnet, and 12.34% with GPT-4o. Holding GPT-4o fixed across frameworks, CodeR reaches 7.91%, Reflexion 7.28%, and AutoEval 5.70%. The 4.43 percentage-point difference between Spider-Agent and CodeR suggests that the harness matters in this environment. The comparison changes the entire framework, so the gain cannot be assigned to any one action or prompt. [Lei et al., Table 6](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=7)
 
 {% include figure.liquid loading="lazy"
-   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/review-success-rate-en.png"
+   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/tab6-agent-results.png"
    class="img-fluid"
    alt="Spider-Agent scores 21.36% with o1-preview, 14.87% with Claude-3.5-Sonnet, and 12.34% with GPT-4o. With GPT-4o, CodeR, Reflexion, and AutoEval score 7.91%, 7.28%, and 5.70%."
-   caption="Figure 3. Spider 2.0 task success rates for selected model and agent framework pairs, in percent"
+   caption="Table 6. Full Spider 2.0 task success rate (SR, %) by model and agent framework"
    zoomable=true %}
 
 ### SQL-only baselines and agent-assisted execution
@@ -141,11 +155,11 @@ On the 632-task benchmark, Table 6 reports 21.36% SR for Spider-Agent with o1-pr
 DAIL-SQL with GPT-4o scores 86.6% EX on Spider 1.0 and 57.4% on BIRD in Table 5. On Spider 2.0-lite it reaches 5.68%, and on snow it reaches 2.20%. CHESS with GPT-4o scores 3.84% on lite and 1.28% on snow. SFT CodeS-15B scores 0.73% on lite. The abstract’s 91.2% on Spider 1.0 and 73.0% on BIRD are earlier benchmark results cited for context.
 
 {% include figure.liquid loading="lazy"
-   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/review-execution-accuracy-en.png"
+   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/tab5-parser-results.png"
    class="img-fluid"
-   alt="86.6% on Spider 1.0, 57.4% on BIRD, 5.68% on Spider 2.0-lite, and 2.20% on Spider 2.0-snow."
-   caption="Figure 4. Execution accuracy of DAIL-SQL with GPT-4o across Spider 1.0, BIRD, Spider 2.0-lite, and Spider 2.0-snow, in percent"
-   zoomable=true %}
+   alt="Results for DIN-SQL, DAIL-SQL, CHESS, and SFT CodeS-15B. DAIL-SQL with GPT-4o scores 86.6% on Spider 1.0, 57.4% on BIRD, 5.68% on lite, and 2.20% on snow."
+   caption="Table 5. Parser execution accuracy (EX, %) on Spider 1.0, BIRD, Spider 2.0-lite, and Spider 2.0-snow"
+   zoomable=true avoid_scaling=true %}
 
 With Spider-Agent, the leading lite result in Table 4 is o3-mini at 23.40% EX, a little above o1-preview at 23.22%. On snow, o1-preview leads at 23.77%. Within the snow run, its score falls from 39.84% on easy tasks to 15.61% on hard ones. This result illustrates how headroom persists after the solver gains an execution loop. The lite/snow numbers are EX, while Table 6 reports SR over full workflow artifacts. [Lei et al., Tables 4–6](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=7)
 
@@ -155,20 +169,27 @@ With Spider-Agent, the leading lite result in Table 4 is o3-mini at 23.40% EX, a
 
 Among non-dbt tasks, the reported success rate is 10.34% for examples with nested columns and 27.38% without them. The corresponding comparison for external documentation is 11.54% versus 26.64%. DBT project tasks reach 12.82% compared with 23.22% for non-dbt tasks, with 10 dbt successes reported. These groups differ in what they ask the model to do and can overlap in their sources of complexity. The gaps describe difficulty in the respective subsets. They leave open how much of each difference is caused by any individual property. [Lei et al., Tables 7–9](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=8)
 
-{% include figure.liquid loading="lazy"
-   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/review-task-subsets-en.png"
-   class="img-fluid"
-   alt="With versus without nested columns, success rates are 10.34% and 27.38%. Corresponding rates are 11.54% and 26.64% for external documents, and 12.82% and 23.22% for dbt projects."
-   caption="Figure 5. Spider 2.0 success rates by nested columns and external documentation among non-dbt tasks, and by dbt project status across all tasks, in percent"
-   zoomable=true %}
-
 The paper also compares the same 180 questions hosted on two engines. Appendix C.4 reports 12.78% on BigQuery and 6.6% on Snowflake. Matching the questions makes this a more informative dialect comparison than reading differences between unrelated leaderboard subsets. The estimate still belongs to the authors’ particular engine and evaluation setup. [Lei et al., Appendix C.4](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=37)
 
 ### Analytical planning and incorrect schema links
 
 The authors sample 300 examples for error analysis. They report erroneous data analysis at 35.5%, wrong schema linking at 27.6%, and join errors at 8.3%. The data-analysis group includes intricate query planning (17.7% of all categorized errors), dialect-function usage (10.3%), and advanced calculation (7.5%). These are proportions from the error analysis and use a different denominator from the benchmark scores. [Lei et al., §4.2](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=8)
 
+{% include figure.liquid loading="lazy"
+   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/fig4-error-distribution.png"
+   class="img-fluid"
+   alt="Reported error shares are 35.5% data analysis, 27.6% schema linking, 11.5% condition filtering, 8.3% joins, 7.4% syntax, 5.1% excessive prompt length, and 4.7% misunderstanding external knowledge."
+   caption="Figure 4. Shares of SQL generation errors (%) by category, including query planning, schema linking, and joins"
+   zoomable=true %}
+
 One example exposes a subtle error in the data grain before computing quantiles. The requested intervals are based on rounded trip durations, while the prediction applies `NTILE` to individual trips ordered by raw durations. Another example asks for the first-use cohort with the best fourth-week retention rate. The prediction ranks active-user counts. To calculate the requested rate, the query needs the start cohort, its initial size, and the number of those users active in the target week. A larger cohort can produce more returning users even with a smaller retained share. Query execution alone supplies no feedback about that discrepancy. [Lei et al., Figure 5](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=9)
+
+{% include figure.liquid loading="lazy"
+   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/fig5-sql-failure-cases.png"
+   class="img-fluid"
+   alt="Panel (a) compares grouping by rounded trip durations with grouping individual trips. Panel (b) compares ranking cohorts by fourth-week retention with ranking them by active-user counts."
+   caption="Figure 5. Reference and predicted SQL and results for taxi trip duration quantiles (a) and fourth-week app retention (b)"
+   zoomable=true avoid_scaling=true %}
 
 ### Oracle function documentation and few-shot examples
 
@@ -221,8 +242,8 @@ For scoring, the official evaluator accepts an instance-ID-named SQL file per pr
 
 ## References
 
-- Figures 1–2 summarize [conference paper §§2.1–2.2](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=3). Figures 3–4 use [Tables 5–6](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=7), and Figure 5 uses [Tables 7–9](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=8).
-- [Spider 2.0, ICLR 2025 conference paper](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf). Source for the benchmark definitions, reported results, and the data behind the figures in this review.
+- Lei et al. (ICLR 2025). [Spider 2.0 conference paper](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf).
+- Source figures and tables. [Figure 1](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=2), [Figure 2](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=3), [Table 1](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=4), [Tables 5 and 6](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=7), [Figure 4](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=8), [Figure 5](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=9), [Figure 6](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=15).
 - [Spider 2.0 on arXiv](https://arxiv.org/abs/2411.07763).
 - [Spider 2.0 project](https://spider2-sql.github.io/) and [released code and data](https://github.com/xlang-ai/Spider2).
 

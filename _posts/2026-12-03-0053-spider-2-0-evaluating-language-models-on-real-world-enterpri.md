@@ -6,7 +6,7 @@ description: "Spider 2.0의 기업 데이터베이스 과제에서 스키마 탐
 tags: [text-to-sql, sql, llm, agents, evaluation, benchmark]
 categories: paper-review
 giscus_comments: false
-thumbnail: assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/review-workflow-ko.png
+thumbnail: assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/fig1-enterprise-workflow.png
 bibliography: papers.bib
 toc:
   beginning: true
@@ -41,6 +41,13 @@ en_url: /en/papers/0053-spider-2-0-evaluating-language-models-on-real-world-ente
 
 쿼리 결과로 파일을 제출하는 작업과 다음 작업이 읽을 데이터 모델을 고쳐야 하는 작업도 다르다. 예를 들어 Salesforce 활동 보고서용 dbt 모델을 추가하면 일정과 이벤트, 영업 기회가 서로 다른 원본에서 들어온다. 결과 열의 계약은 YAML에, 기존 집계 규칙은 인접 SQL 모델에 남아 있을 수 있다. SQL 웨어하우스에서 빈 결과가 나오면 기간이나 조건을 다시 확인하고, dbt 실행 결과가 계약을 어기면 어떤 모델에서 잘못된 값이 생겼는지 거슬러 올라가야 한다.
 
+{% include figure.liquid loading="eager"
+   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/fig1-enterprise-workflow.png"
+   class="img-fluid"
+   alt="영업 활동 보고서 요청을 받은 모델이 데이터베이스의 스키마와 프로젝트 문서 및 코드에 접근하고, SQL이나 Python을 실행해 피드백을 받는 환경."
+   caption="그림 1. 영업 활동 보고서 작성에 쓰이는 DB 스키마·문서·프로젝트 코드와 SQL·Python 실행 피드백"
+   zoomable=true %}
+
 Lei et al.의 Spider 2.0은 이런 일을 언어 모델에 맡기는 평가 환경이다. 기존 Spider 1.0이 처음 보는 스키마와 질의에 대한 일반화를 시험했다면, 이 논문은 어떤 정보를 읽고 어떤 쿼리를 먼저 실행할지까지 평가의 일부로 삼았다. 실험 결과는 ICLR 2025 학회판을 기준으로 설명한다. 공개 저장소의 구성은 이후 바뀌었으므로 사용법에서는 확인한 코드 버전을 따로 고정했다.
 
 ## 핵심 기여 (Key Contributions)
@@ -70,11 +77,11 @@ Text-to-SQL의 첫 단계에는 자연어 표현을 실제 데이터 구조에 �
 
 전체 Spider 2.0은 자연어 요청, 프로젝트 코드·설정·문서, 데이터베이스 인터페이스를 준다. 에이전트는 테이블을 조회하거나 필요한 파일을 읽고, SQL이나 Python을 작성해 실행한다. 컬럼이 없거나 자료형이 맞지 않는다는 오류, 쿼리의 중간 결과, 파일 경로 같은 관찰을 받은 뒤 다음 행동을 정한다. 최종 결과는 과제에 따라 문자열이나 숫자, 표, 변환한 데이터베이스다. 평가기에 넘기는 것은 그 결과물이다. 결과를 얻는 과정에서 여러 쿼리와 파일 수정이 가능하고, 어떤 중간 SQL을 꼭 써야 한다는 조건은 없다.
 
-{% include figure.liquid loading="eager"
-   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/review-workflow-ko.png"
+{% include figure.liquid loading="lazy"
+   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/fig2-task-settings.png"
    class="img-fluid"
-   alt="위쪽 에이전트는 프로젝트에서 도구를 호출하고 실행 피드백을 받아 텍스트, 표 또는 DB를 완성함. 아래쪽 파서는 질문, 스키마, 문서에서 SQL 쿼리를 생성함."
-   caption="그림 1. 프로젝트와 DB에 접근해 실행 피드백을 받는 Spider 2.0 에이전트와, 질문·스키마·문서에서 쿼리를 생성하는 lite·snow 파서"
+   alt="위쪽 파서는 질문과 스키마를 받아 SQL을 출력한다. 아래쪽 에이전트는 코드베이스와 DB, 문서에 접근해 중간 실행 결과를 받고 최종 결과물을 제출한다."
+   caption="그림 2. Spider 2.0-lite·snow의 SQL 출력과 전체 Spider 2.0의 실행 피드백·최종 결과물"
    zoomable=true %}
 
 Lite와 Snow에서는 입력으로 자연어 질문, 사전에 정리한 스키마, 필요한 보조 문서를 준다. Lite는 BigQuery, Snowflake, SQLite를 포함하고 Snow는 모두 Snowflake에서 실행된다. 전통적인 비교에서는 파서가 SQL 한 개를 제출하고 평가기가 해당 SQL을 실행한다. 저자들은 Spider-Agent를 이 설정에 적용한 별도 실험도 했다. 이때 에이전트는 중간에 데이터베이스를 탐색하고 실행 feedback을 활용할 수 있지만, 최종 평가 단위는 여전히 제출 SQL의 실행 결과다. 따라서 ‘Lite 점수’만으로는 도구가 열려 있었는지 알 수 없다.
@@ -99,6 +106,13 @@ Spider-Agent는 ReAct의 추론·행동·관찰 순환을 데이터 작업에 �
 
 전체 과제의 Success Rate(SR)는 완료한 과제 수를 전체 과제 수로 나눈 값이다. 과제별 평가 스크립트는 0 또는 1을 준다. 텍스트 답변은 요구 문자열이나 수치를 확인하고 필요한 경우 제외 조건이나 수치 정밀도를 적용한다. 표는 비교할 핵심 열을 지정할 수 있고, 행의 순서가 의미 없는 과제라면 순서를 무시할 수 있다. DuckDB 파일은 필요한 테이블과 각 테이블의 결과 열을 검사한다. 예를 들어 주가 보고서 요청에서는 종목과 연초 이후 변동률이 맞으면 요청에 없는 보조 열을 포함해도 통과할 수 있다(부록 A, Figure 6).
 
+{% include figure.liquid loading="lazy"
+   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/fig6-focused-evaluation.png"
+   class="img-fluid"
+   alt="예측 표와 정답 표에서 종목 코드와 연초 이후 변동률을 대조한다. 두 열의 값이 맞으면 추가 열이 있어도 1점을 받는다."
+   caption="그림 6. 연초 이후 주가 변동 보고서의 종목 코드·변동률 열 비교와 행 순서 무시 조건"
+   zoomable=true %}
+
 이 채점은 분석 결과를 유연하게 받는다. 사람이 읽는 보고서도 필요한 값은 같으면서 열 순서나 표시 항목은 다를 수 있다. 반면 평가기가 의도적으로 제외한 열에 잘못된 정보가 붙거나, 핵심 열의 값만 맞고 코드의 유지보수성이 낮은 경우까지 점수에 반영되지는 않는다. 따라서 SR은 과제별 출력 계약을 만족한 비율로 해석하는 것이 정확하다.
 
 ### 실행 정확도와 정답 열 포함 조건
@@ -118,13 +132,13 @@ $$
 
 주석은 SQL에 능숙한 저자 여덟 명이 맡았다. 먼저 BigQuery 공개 데이터, Snowflake Marketplace 등에서 200개를 넘는 열을 갖거나 중첩 스키마를 쓰는 데이터베이스를 모았다. 튜토리얼과 포럼의 쿼리는 공백 기준 50토큰을 넘기는 예를 수집 대상으로 삼았다. 오픈소스 변환 프로젝트도 함께 살폈다. 저자들이 보고한 초기 수집 규모는 SQL 1,021개와 프로젝트 157개이며, 이 단계의 최종 선별 결과는 SQL 547개와 dbt 프로젝트 78개였다.
 
-공개 예제를 그대로 쓰면 모델이 이미 접한 SQL을 떠올릴 수 있다. 표면 재작성에서는 조건값이나 답의 형태를 바꾸고, 의미 재작성에서는 계산 정의를 확장하거나 관련 쿼리를 결합했다. 첫 번째 유형이 적용된 예는 84.2%, 두 번째 유형이 적용된 예는 42%다. 두 범주는 겹칠 수 있다. 시카고 인근 기상 관측소 탐색과 뉴욕의 비 내리는 날 자전거 이용 분석을 결합한 사례처럼, 단순한 리터럴 변경을 넘어 어떤 중간 값을 먼저 만들어야 할지 달라지는 재작성도 있었다. 주석자는 바뀐 SQL이 허용 시간 안에 실행되고 비어 있지 않은 결과를 내는지 확인했다.
+공개 예제를 그대로 쓰면 모델이 이미 접한 SQL을 떠올릴 수 있다. 표 1의 표면 재작성은 답변 형식 변경, 조건 조정, 고급 계산을 포함한다. 의미 재작성은 요구사항을 넓히거나 관련 쿼리를 결합하거나 프로젝트 파일을 변경하는 방식이다. 첫 번째 유형이 적용된 예는 84.2%, 두 번째 유형이 적용된 예는 42%다. 두 범주는 겹칠 수 있다. 시카고 인근 기상 관측소 탐색과 뉴욕의 비 내리는 날 자전거 이용 분석을 결합한 사례처럼, 단순한 리터럴 변경을 넘어 어떤 중간 값을 먼저 만들어야 할지 달라지는 재작성도 있었다. 주석자는 바뀐 SQL이 허용 시간 안에 실행되고 비어 있지 않은 결과를 내는지 확인했다.
 
 {% include figure.liquid loading="lazy"
-   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/review-annotation-ko.png"
+   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/tab1-sql-rewrites.png"
    class="img-fluid"
-   alt="위에서 아래로 원본 수집, SQL 재작성, 맥락 구성, 지시문 작성, 실행 채점, 품질 검수의 여섯 단계."
-   caption="그림 2. DB·SQL 수집부터 재작성, 맥락 구성, 지시문 작성, 실행 채점, 품질 검수까지의 주석 파이프라인"
+   alt="표면 재작성에는 답변 형식, 조건, 고급 계산이 포함된다. 의미 재작성에는 요구사항 확장, 관련 SQL 결합, 프로젝트 파일 변경이 포함된다."
+   caption="표 1. 표면·의미 재작성의 유형과 SQL·프로젝트 변경 사례"
    zoomable=true %}
 
 그다음 코드와 필요한 문서를 준비하고, 에이전트용과 파서용 지시를 각각 썼다. 쿼리가 지시의 의미를 담고 있는지 대조해 답이 모호한 부분을 다듬었다. 평가 코드도 직접 작성했다. 저자들은 최소 세 명이 지시, 정답 SQL, 채점 스크립트를 검토했다고 보고한다. 첫 검토의 오류 발견 비율은 45%, 수정 후 두 번째 검토에서는 5%였다. 저자들은 남은 오류를 수정했고, 맞는 결과의 여러 형태와 틀린 결과를 채점기에 넣는 검사도 수행했다. 이 절차는 공개 예제의 답을 기억하는 것과 채점기 때문에 틀리는 일을 줄이지만, 훈련 데이터와의 중복이 모두 사라졌다는 독립적인 검증을 제공하지는 않는다.
@@ -142,10 +156,10 @@ Table 3에서 과제 출력은 문자열·숫자 162개, 표 392개, 데이터�
 학회판 Table 6에서 Spider-Agent의 전체 SR은 o1-preview 21.36%, Claude-3.5-Sonnet 14.87%, GPT-4o 12.34%였다. GPT-4o를 사용한 다른 에이전트 프레임워크는 CodeR 7.91%, Reflexion 7.28%, AutoEval 5.70%였다. 같은 GPT-4o 표기에서 Spider-Agent와 CodeR의 차이는 4.43%p다. 따라서 데이터 작업을 위해 설계한 도구와 상호작용 절차를 포함한 전체 조합이 실험에서 더 많은 과제를 풀었다. 개별 도구를 하나씩 빼는 대조는 이 표에 없으므로, 격차를 특정 도구 하나의 효과로 해석하기는 어렵다.
 
 {% include figure.liquid loading="lazy"
-   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/review-success-rate-ko.png"
+   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/tab6-agent-results.png"
    class="img-fluid"
-   alt="Spider-Agent에서 o1-preview 21.36%, Claude-3.5-Sonnet 14.87%, GPT-4o 12.34%. GPT-4o를 쓴 CodeR·Reflexion·AutoEval은 각각 7.91%, 7.28%, 5.70%."
-   caption="그림 3. Spider 2.0의 모델·에이전트 조합별 과제 성공률, 가로축 단위 %"
+   alt="Spider-Agent와 o1-preview에서 21.36%, Claude-3.5-Sonnet에서 14.87%, GPT-4o에서 12.34%. GPT-4o를 쓴 CodeR, Reflexion, AutoEval은 각각 7.91%, 7.28%, 5.70%."
+   caption="표 6. 전체 Spider 2.0의 모델·에이전트 프레임워크별 과제 성공률(SR, %)"
    zoomable=true %}
 
 부록 Table 21은 예제당 평균 API 비용으로 Spider-Agent와 o1-preview 조합에 0.75달러, GPT-4o 조합에 0.32달러를 보고한다. 이는 보고된 실험의 모델 API 비용이다. 데이터 웨어하우스 사용료나 재시도에 따른 서비스 전체 비용은 이 표에 포함되지 않는다. 점수와 비용을 함께 읽으면, 같은 환경에서도 어느 모델과 실행 정책을 짝지었는지에 따라 성공률과 예산이 달라진다는 점이 보인다.
@@ -155,11 +169,11 @@ Table 3에서 과제 출력은 문자열·숫자 162개, 표 392개, 데이터�
 Table 5의 전통적 파서 비교에서 DAIL-SQL과 GPT-4o 조합의 EX는 Spider 1.0에서 86.6%, BIRD에서 57.4%, Lite에서 5.68%, Snow에서 2.20%였다. 동일한 방법·모델 이름을 따라가면 새 벤치마크로 옮겨 갔을 때의 하락을 직접 볼 수 있다. CHESS와 GPT-4o는 BIRD에서 66.7%, Lite에서 3.84%를 기록했다. 광범위한 text-to-SQL 데이터로 미세조정한 SFT CodeS-15B는 Lite에서 0.73%였다. 논문 초록의 91.2%와 73.0%는 Spider 1.0과 BIRD의 이전 성과를 가리키므로, Table 5의 DAIL-SQL 행을 읽을 때는 해당 행의 수치를 사용해야 한다.
 
 {% include figure.liquid loading="lazy"
-   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/review-execution-accuracy-ko.png"
+   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/tab5-parser-results.png"
    class="img-fluid"
-   alt="Spider 1.0에서 86.6%, BIRD에서 57.4%, Spider 2.0-lite에서 5.68%, Spider 2.0-snow에서 2.20%."
-   caption="그림 4. DAIL-SQL과 GPT-4o 조합의 Spider 1.0, BIRD, Spider 2.0-lite·snow 실행 정확도 비교, 가로축 단위 %"
-   zoomable=true %}
+   alt="DIN-SQL, DAIL-SQL, CHESS, SFT CodeS-15B 비교. DAIL-SQL과 GPT-4o는 Spider 1.0 86.6%, BIRD 57.4%, lite 5.68%, snow 2.20%."
+   caption="표 5. Spider 1.0·BIRD·Spider 2.0-lite·snow의 SQL 파서별 실행 정확도(EX, %)"
+   zoomable=true avoid_scaling=true %}
 
 Table 4에서는 Spider-Agent 계열로 제출용 SQL을 생성했다. Lite의 전체 EX는 o3-mini 23.40%, o1-preview 23.22%, GPT-4o 13.16%였고, Snow에서는 o1-preview가 23.77%, o3-mini가 19.20%, GPT-4o가 12.98%였다. 같은 o1-preview가 Lite의 Easy·Hard 조건에서 각각 33.59%와 15.03%를 기록했다. Snow에서는 각각 39.84%와 15.61%였다. Lite의 5.68%는 전통적 파서 비교의 최고값, 23.40%는 실행 가능한 에이전트와 o3-mini를 조합한 결과다. 모델까지 달라지는 비교로부터 피드백만의 인과 효과를 얻을 수는 없다.
 
@@ -169,22 +183,29 @@ Table 4에서는 Spider-Agent 계열로 제출용 SQL을 생성했다. Lite의 �
 
 Table 7의 비-dbt 과제 분석에서 중첩 열이 있을 때 SR은 10.34%, 없을 때는 27.38%였다. Table 8의 외부 문서 필요 여부 비교에서는 11.54%와 26.64%였다. Table 9는 dbt 과제에서 12.82%, 그 밖의 과제에서 23.22%를 보고했다. 앞의 두 비교는 비-dbt 과제 안에서 계산했고, 마지막 비교는 전체 평가를 나눴다. 과제 속성은 중복될 수 있고 나머지 조건도 같지 않다. 예를 들어 문서가 붙은 과제에 복잡한 집계와 중첩 열이 함께 있을 수 있다. 이 수치는 어느 과제 묶음에서 실패가 잦았는지 알려 주지만, 해당 조건을 하나 넣거나 뺄 때 성능이 몇 %p 달라진다고 말해 주지는 않는다.
 
-{% include figure.liquid loading="lazy"
-   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/review-task-subsets-ko.png"
-   class="img-fluid"
-   alt="중첩 컬럼이 있으면 10.34%, 없으면 27.38%. 외부 문서는 11.54%와 26.64%, dbt 프로젝트는 12.82%와 23.22%."
-   caption="그림 5. Spider 2.0의 과제 성공률 비교, 비 dbt 과제의 중첩 컬럼·외부 문서 유무와 전체 과제의 dbt 프로젝트 유무, 가로축 단위 %"
-   zoomable=true %}
-
 문서가 있는 실패 사례에서는 상품 목록 페이지와 상품 상세 페이지를 URL 구조로 분류해야 했다. 모델이 상품 카테고리 이름과 더하기 기호를 검색할 수는 있어도, URL에서 어느 조각을 읽고 어떤 조건이 동시에 맞아야 하는지까지 구현해야 한다. 중첩 스키마에서는 문서를 잘 읽어도 필요한 이벤트 변수가 배열 안에 숨을 수 있다. dbt 사례에서는 문서를 발견하고 열을 해석한 뒤, 그 규칙을 올바른 모델에 배치해야 한다. 세 묶음 모두 답에 필요한 정보가 하나의 프롬프트 위치나 테이블에 모여 있지 않다.
 
 ### 계수 단위와 코호트 분모의 실패
 
 저자들은 무작위로 뽑은 300개 예에서 오류를 분석했다. Section 4.2의 큰 범주에서 잘못된 데이터 분석이 35.5%, 스키마 연결이 27.6%, JOIN 오류가 8.3%였다. 데이터 분석의 세부 항목은 복잡한 쿼리 계획(전체 분류 오류의 17.7%), 방언 함수 사용(10.3%), 고급 계산(7.5%)이다. 이 수치는 저자가 분류한 오류의 구성비다. 예를 들어 스키마 연결을 개선하면 전체 632개 과제의 성공률이 27.6%p 오른다는 뜻으로 쓸 수 없다. 한 실패에는 잘못 택한 열과 틀린 계산이 함께 남을 수 있다.
 
+{% include figure.liquid loading="lazy"
+   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/fig4-error-distribution.png"
+   class="img-fluid"
+   alt="오류 비중은 데이터 분석 35.5%, 스키마 연결 27.6%, 조건 필터 11.5%, JOIN 8.3%, 구문 7.4%, 과도한 프롬프트 길이 5.1%, 외부 지식 오해 4.7%."
+   caption="그림 4. SQL 생성 오류의 유형별 비중(%), 쿼리 계획·스키마 연결·JOIN 등"
+   zoomable=true %}
+
 Figure 5(a)의 택시 예에서 요청은 운행 시간을 분으로 반올림하고, 1~50분 사이의 값을 열 구간으로 나누는 일이다. 모델은 개별 운행 건을 원래 소요 시간순으로 정렬해 건수가 비슷한 그룹으로 갈랐다. 자주 나오는 소요 시간에 그만큼 큰 비중이 실리므로, 정답처럼 분 단위로 먼저 집계한 뒤 나눌 때와 경계가 달라질 수 있다. 준비 단계의 집계 단위를 보존하고, 평균 요금은 해당 구간의 총요금을 총운행 건수로 나눠야 한다. `NTILE`이라는 올바른 함수 이름을 생성해도 적용 전에 무엇을 한 행으로 만드는지에 따라 답이 바뀐다.
 
 Figure 5(b)에서는 앱을 처음 이용한 주별 코호트 가운데 4주차 유지율이 가장 높은 코호트를 찾는다. 예측 SQL은 4주차 활성 사용자 수로 정렬했다. 코호트가 처음부터 컸다면 활동자 수도 많기 쉽다. 정답 SQL은 해당 주에 처음 들어온 인원을 분모로 잡고, 그중 4주차에도 활동한 인원을 분자로 계산했다. 각 사용자의 첫 활동일, 코호트의 기준 월요일, 이후 주차, 쿼리 결과의 정렬 기준이 이어지는 문제다. 여러 단계로 쿼리를 나누는 CTE가 유용한 이유는 단계마다 어떤 사용자가 남았는지 점검할 수 있기 때문이다.
+
+{% include figure.liquid loading="lazy"
+   path="assets/img/papers/0053-spider-2-0-evaluating-language-models-on-real-world-enterpri/fig5-sql-failure-cases.png"
+   class="img-fluid"
+   alt="왼쪽 (a)는 반올림한 소요 시간과 개별 택시 운행을 각각 구간으로 나눈 차이. 오른쪽 (b)는 4주차 이용자의 비율과 인원수로 코호트를 정렬한 차이."
+   caption="그림 5. 택시 소요 시간의 분위수 분할(a)과 앱 사용 코호트의 4주차 유지율(b)에서 정답·예측 SQL과 결과 비교"
+   zoomable=true avoid_scaling=true %}
 
 ### Oracle 함수 문서, 예시, SQL 방언
 
@@ -240,8 +261,8 @@ PY
 
 ## 참고 자료
 
-- 그림 1–2의 근거는 [학회판 §2.1–2.2](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=3), 그림 3–4의 수치는 [표 5–6](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=7), 그림 5의 수치는 [표 7–9](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=8).
-- [Spider 2.0 ICLR 2025 학회판](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf). 벤치마크 정의, 과제 구성, 실험 수치 및 이 리뷰에서 작성한 도식·차트의 출처.
+- Lei et al. (ICLR 2025). [Spider 2.0 학회판 원문](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf).
+- 원문 그림·표 출처. [그림 1](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=2), [그림 2](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=3), [표 1](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=4), [표 5·6](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=7), [그림 4](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=8), [그림 5](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=9), [그림 6](https://proceedings.iclr.cc/paper_files/paper/2025/file/46c10f6c8ea5aa6f267bcdabcb123f97-Paper-Conference.pdf#page=15).
 - [Spider 2.0 arXiv](https://arxiv.org/abs/2411.07763).
 - [Spider 2.0 프로젝트](https://spider2-sql.github.io/)와 [공개 코드 및 데이터](https://github.com/xlang-ai/Spider2).
 
