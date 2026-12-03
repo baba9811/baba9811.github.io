@@ -41,11 +41,11 @@ en_url: /en/papers/0052-llm-empowered-knowledge-graph-construction-a-survey/
 Bian의 서베이는 전통적인 세 단계에 LLM이 들어오면서 이 경계가 어떻게 달라지는지 살핀다. 설계 단계에서는 질의 요구를 바탕으로 온톨로지 초안을 제시하거나, 반대로 추출된 사례에서 범주를 찾아낸다. 추출 단계에서는 정해진 관계를 채우기도 하고 처음 보는 관계를 표현하기도 한다. 융합 단계에서는 비슷한 라벨의 뜻을 판단하고 어떤 개체를 연결할지 고른다. 이 흐름을 따라가면 같은 논문이 여러 절에 나오는 이유와, 적용할 때 각 절의 결론을 어디까지 받아들일 수 있는지가 보인다.
 
 {% include figure.liquid loading="eager"
-   path="assets/img/papers/0052-llm-empowered-knowledge-graph-construction-a-survey/construction-flow-ko.png"
-   class="img-fluid d-block mx-auto"
-   max-width="620px"
-   alt="소속 관계를 정의하고, 문서에서 Mina Park의 소속을 뽑은 뒤, 대학 약칭은 같은 노드에 합치고 출판사는 별도 노드로 유지"
-   caption="그림 1. 가상 소속 사례의 온톨로지 설계, 지식 추출, 엔티티 융합"
+   url="https://arxiv.org/html/2510.20345v1/llm_for_kgc.png"
+   avoid_scaling=true
+   class="img-fluid"
+   alt="LLM 기반 지식 그래프 구축 연구를 온톨로지 구축, 지식 추출, 지식 융합, 향후 활용의 네 가지로 나눈 원문 분류도"
+   caption="그림 1. LLM 기반 지식 그래프의 온톨로지 구축, 추출, 융합과 활용 분야의 분류"
    zoomable=true %}
 
 ## 핵심 기여 (Key Contributions)
@@ -84,13 +84,6 @@ Saeedizade와 Blomqvist의 CQbyCQ 사례는 질문을 단계적으로 이용해 
 AutoSchemaKG는 인스턴스와 스키마를 연결하는 또 다른 사례다. 문서에서 개체 관계와 사건을 추출한 다음, 개별 개체와 사건을 개념화하고 관계도 일반화해 스키마를 유도한다. 특정 기관과 인물의 연결을 여러 사례에서 볼 수 있다면, 추출된 개별 관계를 더 넓은 타입의 표현과 연결하는 식이다. 유도된 개념은 새 문서를 정리하는 데 재사용할 수 있다. 처음부터 정해진 유형을 채우는 시스템과 비교하려면 마지막 그래프의 형태뿐 아니라 그 유형이 언제, 무엇으로부터 생겼는지를 봐야 한다.
 
 ### 3. 고정·부분 선택·적응형 스키마 기반 추출
-
-{% include figure.liquid loading="lazy"
-   path="assets/img/papers/0052-llm-empowered-knowledge-graph-construction-a-survey/schema-routes-ko.png"
-   class="img-fluid"
-   alt="고정 스키마, 선택한 부분 스키마, 실행 시 제공하는 스키마는 추출을 안내하거나 제약. 개방형 추출은 관계 목록 없이 시작해 이후 정규화하거나 스키마를 유도"
-   caption="그림 2. 고정·부분 선택·적응형·개방형 추출에서 스키마가 쓰이는 시점"
-   zoomable=true %}
 
 스키마 기반 추출에서는 가능한 관계와 개체 타입이 주어진다. Kommineni et al.의 파이프라인은 역량 질문을 만들고 그 범위에서 온톨로지를 구성한 뒤, 이를 사용해 ABox를 채운다. 이때 스키마는 프로젝트 전체에서 사람이 미리 작성한 산출물일 필요가 없다. 앞 단계에서 LLM이 생성했더라도 추출 시점에 고정돼 있다면 추출기는 그 경계 안에서 사실을 찾아야 한다. Feng et al.은 역량 질문에서 관계를 도출하고 Wikidata의 대응 관계를 찾아 RDF 삼중항 추출을 안내한다. 두 접근 모두 동일 관계를 문서마다 비슷하게 표현할 기반을 갖춘다.
 
@@ -155,13 +148,6 @@ Bian은 각 방법이 어느 작업을 맡는지 비교한다. 독립적인 평�
 
 개별 논문이 무엇을 측정했는지 살필 사례로 KGGen v1의 MINE을 들 수 있다. KGGen 저자들은 LLM으로 작성한 문서 100편을 사용하고, 문서마다 사실 진술 15개를 추출한 뒤 사람이 원문에 들어 있는지 확인했다. 평가할 때는 각 진술을 기준으로 그래프에서 의미가 가까운 노드와 주변 관계를 검색하고, 심판 LLM이 그 하위 그래프만 보고 진술을 도출할 수 있는지 판정했다. [KGGen v1 Figure 3](https://arxiv.org/html/2502.09956v1#S5.F3)의 평균은 KGGen 66.07%, GraphRAG 47.80%, OpenIE 29.84%다.
 
-{% include figure.liquid loading="lazy"
-   path="assets/img/papers/0052-llm-empowered-knowledge-graph-construction-a-survey/mine-scores-ko.png"
-   class="img-fluid"
-   alt="MINE 평균 사실 회수율, KGGen 66.07%, GraphRAG 47.80%, OpenIE 29.84%. 가로축 0%부터 100%까지."
-   caption="그림 3. KGGen v1의 MINE 평가에서 문서 100편의 평균 사실 회수율 (%)"
-   zoomable=true %}
-
 이 수치의 분모는 각 문서에서 확인한 사실 진술이다. 생성된 엣지 전체에 대해 사실 여부를 전수 검사한 precision과는 측정 대상이 다르다. 검색기가 관련 노드를 찾아오지 못하면 그래프에 사실이 있어도 점수가 떨어지고, 판단 LLM의 오류도 점수에 반영될 수 있다. GraphRAG의 원래 전역 요약 평가와 같은 질문을 던진 것도 아니다. 따라서 이 결과는 해당 설정에서 원문의 사실을 그래프로부터 회수할 수 있었던 비율로 읽는 편이 정확하다. 서베이가 여러 방법을 공통 조건에서 재실험해 낸 성적은 아니다.
 
 ## 결과 분석 / 설계상의 절충점
@@ -205,9 +191,7 @@ VaLiK는 시각 정보를 언어로 옮긴 다음 서로 다른 모달리티에�
 
 ## 참고 자료
 
-- Haonan Bian, <em>LLM-empowered knowledge graph construction: A survey</em>. [arXiv v1](https://arxiv.org/abs/2510.20345v1) · [원문 PDF, Figure 1은 3쪽](https://arxiv.org/pdf/2510.20345v1) · [arXiv DOI](https://doi.org/10.48550/arXiv.2510.20345).
-- 그림 1. 가상의 대학 소속 사례. 그림 2. 서베이 §4와 개별 논문에 기반한 추출 방식 비교.
-- 그림 3의 점수 출처. [KGGen v1, Figure 3](https://arxiv.org/html/2502.09956v1#S5.F3).
+- Haonan Bian, <em>LLM-empowered knowledge graph construction: A survey</em>. [arXiv v1](https://arxiv.org/abs/2510.20345v1) · [원문 그림 1](https://arxiv.org/html/2510.20345v1#S2.F1) · [PDF 3쪽](https://arxiv.org/pdf/2510.20345v1#page=3) · [arXiv DOI](https://doi.org/10.48550/arXiv.2510.20345).
 - [ICAIS 2025 채택 기록](https://airaxiv.com/papers/view/2510.0014/).
 - 스키마의 제공·유도 범위를 대조한 원 논문 [GraphRAG](https://arxiv.org/abs/2404.16130), [OntoRAG](https://arxiv.org/abs/2506.00664), [AdaKGC](https://aclanthology.org/2023.findings-emnlp.425/), [LKD-KGC](https://arxiv.org/abs/2505.24163).
 - 정렬·융합 범위를 대조한 원 논문 [LLM-Align](https://arxiv.org/abs/2412.04690), [EntGPT](https://arxiv.org/abs/2402.06738), [KARMA](https://arxiv.org/abs/2502.06472), [ODKE+](https://arxiv.org/abs/2509.04696v1), [Graphusion](https://arxiv.org/abs/2407.10794).
