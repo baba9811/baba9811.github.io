@@ -96,8 +96,10 @@ The selected edges are then followed to concrete neighbors using the graph. A si
 ToG-2 gathers documents for the candidate entities and splits them into chunks. It attaches a short verbal rendering of the current graph connection before scoring each chunk against the question. The review's notation writes Equation (5) with a candidate $c$, one of its chunks $x$, and information about the current relation $P^c$.
 
 $$
-s(c,x) = \operatorname{DRM}\bigl(q,\,
-  [\operatorname{tripleSentence}(P^c):x]\bigr).
+\begin{aligned}
+s(c,x) &= \operatorname{DRM}\bigl(q,[T(c):x]\bigr), \\
+T(c) &= \operatorname{tripleSentence}(P^c).
+\end{aligned}
 $$
 
 The same school article would be read for different reasons if it had been reached from an Illinois location edge or from an athlete's education edge. The relation cue gives the scorer a way to account for that difference. The article supplies the details, and the relation supplies the reason this article entered the candidate pool. The main experiment uses BGE-Embedding without additional fine-tuning. [Equation (5)](https://arxiv.org/html/2407.10805v7#S3.SS2.SSS2), [Paper §4.3](https://arxiv.org/html/2407.10805v7#S4.SS3)

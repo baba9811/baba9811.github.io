@@ -98,8 +98,10 @@ ToG-2에서 직접 비교할 지점은 이기종 자료를 쓰는가보다 <stro
 후보 엔티티에 연결된 문서들을 청크로 나눈다. 해당 후보와 만난 관계를 짧은 문장으로 바꿔 청크에 붙인 뒤, dense retrieval model(DRM)로 질문과의 관련성을 매긴다. 식 (5)의 동작을 아래처럼 적을 수 있다. $c$는 후보, $x$는 후보 문서의 청크, $P^c$는 그 후보로 이어진 현재 관계의 정보다. 논문은 이 연결 정보를 트리플을 문장화하는 함수로 표현한다.
 
 $$
-s(c,x) = \operatorname{DRM}\bigl(q,\,
-  [\operatorname{tripleSentence}(P^c):x]\bigr).
+\begin{aligned}
+s(c,x) &= \operatorname{DRM}\bigl(q,[T(c):x]\bigr), \\
+T(c) &= \operatorname{tripleSentence}(P^c).
+\end{aligned}
 $$
 
 예를 들어 같은 학교 문서를 읽어도 “이 학교는 일리노이에 있다”는 연결과 “Craig Virgin이 이 학교에 다녔다”는 연결은 질문의 다른 부분을 뒷받침한다. 이 연결을 청크에 붙이면 문서 조각의 내용과 해당 문서를 열게 된 이유를 함께 채점할 수 있다. 그래프는 어떤 문서를 평가할지 먼저 제한하고, 검색 모델은 제한된 후보군에서 질문에 맞는 부분을 찾아낸다. 본 실험에서 청크를 검색할 때 사용한 BGE-Embedding은 별도로 미세조정하지 않았다. [Ma et al., §§3.2.2, 4.3](https://arxiv.org/html/2407.10805v7#S3.SS2), [구현 설정](https://arxiv.org/pdf/2407.10805v7#page=7)
