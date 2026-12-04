@@ -30,7 +30,29 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/open-source/";
           },
-        },{id: "post-paper-review-spider-2-0-evaluating-language-models-on-real-world-enterprise-text-to-sql-workflows",
+        },{id: "post-paper-review-think-on-graph-2-0-deep-and-faithful-large-language-model-reasoning-with-knowledge-guided-retrieval-augmented-generation",
+        
+          title: "[Paper Review] Think-on-Graph 2.0: Deep and Faithful Large Language Model Reasoning with Knowledge-guided...",
+        
+        description: "How Think-on-Graph 2.0 follows graph links to documents and uses the retrieved text to choose its next graph hop.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/en/papers/0054-think-on-graph-2-0-deep-and-faithful-large-language-model-re/";
+          
+        },
+      },{id: "post-논문-리뷰-think-on-graph-2-0-deep-and-faithful-large-language-model-reasoning-with-knowledge-guided-retrieval-augmented-generation",
+        
+          title: "[논문 리뷰] Think-on-Graph 2.0: Deep and Faithful Large Language Model Reasoning with Knowledge-guided...",
+        
+        description: "지식 그래프로 읽을 문서를 찾고, 문서의 단서로 다음 그래프 경로를 고르는 ToG-2의 검색 루프와 실험을 살펴본다.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/papers/0054-think-on-graph-2-0-deep-and-faithful-large-language-model-re/";
+          
+        },
+      },{id: "post-paper-review-spider-2-0-evaluating-language-models-on-real-world-enterprise-text-to-sql-workflows",
         
           title: "[Paper Review] Spider 2.0: Evaluating Language Models on Real-World Enterprise Text-to-SQL Workflows",
         
