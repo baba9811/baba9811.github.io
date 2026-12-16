@@ -99,6 +99,34 @@ PowerPoint 그룹 내부 텍스트 누락을 발견하고 중첩 도형 탐색 �
 
 <div class="oss-project-header" markdown="1">
 
+## [<i class="fa-brands fa-github" aria-hidden="true"></i> apache/jena](https://github.com/apache/jena)
+
+Java · 2026.12
+{: .oss-project-meta}
+
+</div>
+
+<div class="oss-entry" markdown="1">
+
+<div class="oss-entry-header" markdown="1">
+
+### [PR #4504](https://github.com/apache/jena/pull/4504)
+
+버그 수정 · main 브랜치 병합
+{: .oss-entry-meta}
+
+</div>
+
+SHACL이 이모지 등 유니코드 보충 문자를 두 번 세던 오류를 코드 포인트 기준으로 수정하고 최소·최대 길이 경계값 회귀 테스트 추가.
+
+</div>
+
+</section>
+
+<section class="oss-project" markdown="1">
+
+<div class="oss-project-header" markdown="1">
+
 ## [<i class="fa-brands fa-github" aria-hidden="true"></i> edwardkim/rhwp](https://github.com/edwardkim/rhwp)
 
 TypeScript · 2026.09

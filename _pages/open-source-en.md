@@ -99,6 +99,34 @@ Identified silent text loss in grouped PowerPoint shapes, traced the cause to mi
 
 <div class="oss-project-header" markdown="1">
 
+## [<i class="fa-brands fa-github" aria-hidden="true"></i> apache/jena](https://github.com/apache/jena)
+
+Java · Dec 2026
+{: .oss-project-meta}
+
+</div>
+
+<div class="oss-entry" markdown="1">
+
+<div class="oss-entry-header" markdown="1">
+
+### [PR #4504](https://github.com/apache/jena/pull/4504)
+
+bugfix · Merged into main
+{: .oss-entry-meta}
+
+</div>
+
+Fixed SHACL length checks that counted supplementary Unicode characters twice and added regression tests for both length limits.
+
+</div>
+
+</section>
+
+<section class="oss-project" markdown="1">
+
+<div class="oss-project-header" markdown="1">
+
 ## [<i class="fa-brands fa-github" aria-hidden="true"></i> edwardkim/rhwp](https://github.com/edwardkim/rhwp)
 
 TypeScript · Sep 2026
