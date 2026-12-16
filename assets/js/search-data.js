@@ -30,7 +30,29 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/open-source/";
           },
-        },{id: "post-paper-review-think-on-graph-2-0-deep-and-faithful-large-language-model-reasoning-with-knowledge-guided-retrieval-augmented-generation",
+        },{id: "post-paper-review-ontologybench-can-dense-retrieval-satisfy-structured-biomedical-constraints",
+        
+          title: "[Paper Review] OntologyBench: Can Dense Retrieval Satisfy Structured Biomedical Constraints?",
+        
+        description: "What OntologyBench reveals about text embeddings, biomedical ontology relations, and evidence aggregation across phenotype sets.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/en/papers/0055-ontologybench-can-dense-retrieval-satisfy-structured-biomedi/";
+          
+        },
+      },{id: "post-논문-리뷰-ontologybench-can-dense-retrieval-satisfy-structured-biomedical-constraints",
+        
+          title: "[논문 리뷰] OntologyBench: Can Dense Retrieval Satisfy Structured Biomedical Constraints?",
+        
+        description: "OntologyBench의 세 가지 검색 과제로 텍스트 임베딩이 온톨로지 관계와 표현형 조합을 얼마나 복원하는지 살펴본다.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/papers/0055-ontologybench-can-dense-retrieval-satisfy-structured-biomedi/";
+          
+        },
+      },{id: "post-paper-review-think-on-graph-2-0-deep-and-faithful-large-language-model-reasoning-with-knowledge-guided-retrieval-augmented-generation",
         
           title: "[Paper Review] Think-on-Graph 2.0: Deep and Faithful Large Language Model Reasoning with Knowledge-guided...",
         
